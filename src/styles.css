@@ -241,3 +241,32 @@ textarea:focus, input:focus, select:focus { outline: 1px solid var(--accent); ba
 @media (prefers-reduced-motion: reduce) {
   .star { animation: none; }
 }
+
+/* Scry's wordmark, small in the header, leads to the sister app. */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+header .warning { flex-basis: 100%; }
+.sister { opacity: 0.5; transition: opacity 200ms ease; }
+.sister:hover, .sister:focus-visible { opacity: 1; }
+
+/* Handoff to Scry: the page fades while Scry's dusk sky rises from the horizon, so Scry
+   opens onto the sky Tide ended on. The gradient is Scry's body::before sky. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(to bottom, #191922 0%, #1e202f 30%, #29293d 45%, #323347 55%, #3e3f52 65%, #515060 75%, #615f68 82%, #716c6e 88%, #837673 93%, #957e72 97%, #a3816e 100%);
+  opacity: 0;
+  transform: translateY(40%);
+  transition: opacity 700ms ease-in, transform 700ms ease-out;
+}
+.app { transition: opacity 450ms ease; }
+html.leaving body::before { opacity: 1; transform: none; }
+html.leaving .app { opacity: 0; }
+
+/* Arriving from Scry, whose sky has just sunk into Tide's night. */
+html.arriving .app { animation: arrive 600ms ease-out both; }
+@keyframes arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.arriving .app { animation: none; }
+}

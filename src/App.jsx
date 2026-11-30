@@ -11,6 +11,9 @@ import PregnancyChance from './PregnancyChance.jsx';
 import Patterns from './Patterns.jsx';
 import Settings from './Settings.jsx';
 import Starfield from './Starfield.jsx';
+import { leaveForSister } from './handoff.js';
+
+const SISTER_URL = import.meta.env.DEV ? 'http://localhost:5174' : 'https://scry.belle.fyi';
 
 export default function App() {
   const [data, setData] = useState(loadData);
@@ -44,6 +47,9 @@ export default function App() {
         <h1>
           <img className="wordmark" src="/tide-wordmark.svg" alt="Tide" width={83} height={40} />
         </h1>
+        <a className="sister" href={`${SISTER_URL}/?from=tide`} onClick={leaveForSister}>
+          <img className="wordmark" src="/scry-wordmark.svg" alt="Scry" width={45} height={28} />
+        </a>
         {saveFailed && <p className="warning">Could not save to browser storage. Export your data to keep it.</p>}
       </header>
       <Summary prediction={prediction} today={today} />
