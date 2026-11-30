@@ -1,13 +1,10 @@
-import { CRAMP_LEVELS, DEFAULT_SETTINGS, FLOW_LEVELS, LIBIDO_LEVELS, MOODS, OVULATION_TEST_RESULTS, PAINKILLERS, SYMPTOMS } from './cycle.js';
+import { CRAMP_LEVELS, DEFAULT_SETTINGS, FLOW_LEVELS, LIBIDO_LEVELS, OVULATION_TEST_RESULTS, PAINKILLERS, SYMPTOMS } from './cycle.js';
 import { isIsoDate } from './dates.js';
 
 const STORAGE_KEY = 'mtracker.v1';
 const CORRUPT_BACKUP_KEY = 'mtracker.v1.corrupt';
 
 export const EMPTY_DATA = { logs: {}, settings: DEFAULT_SETTINGS };
-
-// Moods saved under an earlier name, mapped to their current name so those days still load.
-const RENAMED_MOODS = { sad: 'low' };
 
 export function loadData() {
   let raw = null;
@@ -52,8 +49,7 @@ export function parseData(json) {
     throw new Error('Expected an object with a "logs" field.');
   }
   const logs = {};
-  for (const [date, savedDayLog] of Object.entries(json.logs)) {
-    const dayLog = withCurrentMoodName(savedDayLog);
+  for (const [date, dayLog] of Object.entries(json.logs)) {
     const dayErrors = collectDayLogErrors(date, dayLog);
     if (dayErrors.length > 0) errors.push(...dayErrors);
     else logs[date] = normalizeDayLog(dayLog);
@@ -66,11 +62,6 @@ export function parseData(json) {
     else errors.push(`settings.${name}: "${value}" is not a whole number between 1 and 90; kept ${defaultValue}.`);
   }
   return { data: { logs, settings }, errors };
-}
-
-function withCurrentMoodName(dayLog) {
-  const currentMood = RENAMED_MOODS[dayLog?.mood];
-  return currentMood ? { ...dayLog, mood: currentMood } : dayLog;
 }
 
 function collectDayLogErrors(date, dayLog) {
@@ -97,8 +88,6 @@ function collectDayLogErrors(date, dayLog) {
         if (!PAINKILLERS.includes(painkiller))
           errors.push(`${date}: painkiller "${painkiller}" is not one of ${PAINKILLERS.join(', ')}.`);
   }
-  if (dayLog.mood !== undefined && dayLog.mood !== null && !MOODS.includes(dayLog.mood))
-    errors.push(`${date}: mood "${dayLog.mood}" is not one of ${MOODS.join(', ')}.`);
   if (dayLog.libido !== undefined && dayLog.libido !== null && !LIBIDO_LEVELS.includes(dayLog.libido))
     errors.push(`${date}: libido "${dayLog.libido}" is not one of ${LIBIDO_LEVELS.join(', ')}.`);
   if (dayLog.ovulationTest !== undefined && dayLog.ovulationTest !== null && !OVULATION_TEST_RESULTS.includes(dayLog.ovulationTest))
@@ -116,7 +105,6 @@ function normalizeDayLog(dayLog) {
     cramps: dayLog.cramps ?? 0,
     symptoms: dayLog.symptoms ?? [],
     painkillers: dayLog.painkillers ?? [],
-    mood: dayLog.mood ?? null,
     libido: dayLog.libido ?? null,
     ovulationTest: dayLog.ovulationTest ?? null,
     notes: dayLog.notes ?? '',

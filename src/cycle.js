@@ -15,7 +15,6 @@ export const SYMPTOMS = [
   'cravings',
 ];
 export const PAINKILLERS = ['ibuprofen', 'paracetamol'];
-export const MOODS = ['happy', 'calm', 'sensitive', 'irritable', 'low', 'anxious'];
 // Only a noticeably low or high day is logged; nothing logged means nothing stood out.
 export const LIBIDO_LEVELS = ['low', 'high'];
 // The result of an LH ovulation test taken that day; nothing logged means no test was taken.
@@ -26,7 +25,6 @@ export const EMPTY_DAY_LOG = {
   cramps: 0,
   symptoms: [],
   painkillers: [],
-  mood: null,
   libido: null,
   ovulationTest: null,
   notes: '',
@@ -272,7 +270,6 @@ export function isEmptyLog(dayLog) {
     (dayLog.cramps ?? 0) === 0 &&
     (dayLog.symptoms ?? []).length === 0 &&
     (dayLog.painkillers ?? []).length === 0 &&
-    !dayLog.mood &&
     !dayLog.libido &&
     !dayLog.ovulationTest &&
     !dayLog.unprotectedSex &&

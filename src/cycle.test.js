@@ -211,8 +211,8 @@ describe('ovulation tests', () => {
 describe('logPastPeriod', () => {
   it('fills the range and keeps what was already logged', () => {
     const logs = {
-      '2026-01-02': { flow: 'heavy', cramps: 3, symptoms: [], mood: null, notes: 'bad day' },
-      '2026-01-03': { flow: 'none', cramps: 1, symptoms: ['acne'], mood: null, notes: '' },
+      '2026-01-02': { flow: 'heavy', cramps: 3, symptoms: [], notes: 'bad day' },
+      '2026-01-03': { flow: 'none', cramps: 1, symptoms: ['acne'], notes: '' },
     };
     const updated = logPastPeriod(logs, '2026-01-01', '2026-01-04', 'medium');
     expect(Object.keys(updated).sort()).toEqual(['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']);
@@ -233,10 +233,11 @@ describe('parseData', () => {
     expect(errors).toEqual(['2026-01-02: painkiller "aspirin" is not one of ibuprofen, paracetamol.']);
   });
 
-  it('loads days saved with the old "sad" mood as "low"', () => {
-    const { data, errors } = parseData({ logs: { '2026-01-01': { mood: 'sad' } } });
+  it('loads days saved with a mood and leaves the mood out', () => {
+    const { data, errors } = parseData({ logs: { '2026-01-01': { flow: 'light', mood: 'sad' } } });
     expect(errors).toEqual([]);
-    expect(data.logs['2026-01-01'].mood).toBe('low');
+    expect(data.logs['2026-01-01'].flow).toBe('light');
+    expect(data.logs['2026-01-01']).not.toHaveProperty('mood');
   });
 
   it('keeps logged libido and reports unknown levels', () => {

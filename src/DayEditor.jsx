@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CRAMP_LEVELS, EMPTY_DAY_LOG, FLOW_LEVELS, LIBIDO_LEVELS, MOODS, OVULATION_TEST_RESULTS, PAINKILLERS, SYMPTOMS } from './cycle.js';
+import { CRAMP_LEVELS, EMPTY_DAY_LOG, FLOW_LEVELS, LIBIDO_LEVELS, OVULATION_TEST_RESULTS, PAINKILLERS, SYMPTOMS } from './cycle.js';
 import { formatLong } from './dates.js';
 import { CrampMark, FlowMark, NoteMark, PainkillerMark, PositiveOvulationTestMark, SexMark } from './DayMarks.jsx';
 
@@ -108,21 +108,6 @@ export default function DayEditor({ date, dayLog = EMPTY_DAY_LOG, onChange }) {
               onClick={() => togglePainkiller(painkiller)}
             >
               {painkiller}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Mood</legend>
-        <div className="chips">
-          {MOODS.map((mood) => (
-            <button
-              key={mood}
-              className={`chip ${log.mood === mood ? 'on' : ''}`}
-              onClick={() => update({ mood: log.mood === mood ? null : mood })}
-            >
-              {mood}
             </button>
           ))}
         </div>
