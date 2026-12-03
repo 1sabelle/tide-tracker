@@ -125,6 +125,34 @@ function fertilityFor(surgeStarts, nextPeriodStart, lutealLength) {
   };
 }
 
+// When the next period may start. After one clear surge this cycle it is counted from ovulation, because the time
+// from ovulation to a period varies much less than the cycle as a whole. Otherwise it is counted from the last period.
+function predictNextPeriodWindow({ lastPeriodStart, surgeStarts, cycleLength, shortestCycle, longestCycle, lutealLength, measuredLutealLengths, isLutealLengthMeasured }) {
+  if (surgeStarts.length !== 1) {
+    return {
+      start: addDays(lastPeriodStart, cycleLength),
+      earliest: addDays(lastPeriodStart, shortestCycle),
+      latest: addDays(lastPeriodStart, longestCycle),
+    };
+  }
+  // The earliest possible ovulation day is the point luteal length is measured from.
+  const ovulation = likelyOvulationDatesAfterSurge(surgeStarts[0])[0];
+  const start = addDays(ovulation, lutealLength);
+  if (isLutealLengthMeasured) {
+    return {
+      start,
+      earliest: addDays(ovulation, Math.min(...measuredLutealLengths)),
+      latest: addDays(ovulation, Math.max(...measuredLutealLengths)),
+    };
+  }
+  // Until luteal length is measured, the spread of past cycle lengths stands in for its uncertainty.
+  return {
+    start,
+    earliest: addDays(start, shortestCycle - cycleLength),
+    latest: addDays(start, longestCycle - cycleLength),
+  };
+}
+
 // Menstrual while the period lasts, follicular until ovulation, ovulatory around it, luteal until the next period.
 // lastDay is the predicted last day of that phase; it is in the past when the period runs long or is late.
 function phaseOn(today, ongoingPeriod, cycle, nextPeriodStart) {
@@ -192,21 +220,33 @@ export function predictCycles(logs, settings, today) {
 
   // No period has been logged since the last one, so the next can start tomorrow at the earliest.
   // While it is due or late, later predictions move along with that.
-  const nextPeriodStart = addDays(lastPeriod.start, cycleLength);
   const tomorrow = addDays(today, 1);
+  // Every test logged since the last period belongs to the current cycle, also while the next period is late.
+  const currentSurgeStarts = findSurgeStarts(logs, lastPeriod.start, laterOf(addDays(lastPeriod.start, cycleLength), tomorrow));
+  const nextPeriodWindow = predictNextPeriodWindow({
+    lastPeriodStart: lastPeriod.start,
+    surgeStarts: currentSurgeStarts,
+    cycleLength,
+    shortestCycle,
+    longestCycle,
+    lutealLength,
+    measuredLutealLengths,
+    isLutealLengthMeasured,
+  });
+  const nextPeriodStart = nextPeriodWindow.start;
   const postponedDays = Math.max(0, daysBetween(nextPeriodStart, tomorrow));
   const futureCycles = [];
   for (let k = 0; k <= PREDICTED_CYCLES; k++) {
-    const start = k === 0 ? lastPeriod.start : addDays(lastPeriod.start, k * cycleLength + postponedDays);
-    const nextStart = addDays(lastPeriod.start, (k + 1) * cycleLength + postponedDays);
-    const nextStartEarliest = laterOf(addDays(start, shortestCycle), tomorrow);
+    const start = k === 0 ? lastPeriod.start : addDays(nextPeriodStart, (k - 1) * cycleLength + postponedDays);
+    const nextStart = addDays(nextPeriodStart, k * cycleLength + postponedDays);
+    const nextStartEarliest = laterOf(k === 0 ? nextPeriodWindow.earliest : addDays(start, shortestCycle), tomorrow);
     futureCycles.push({
       start,
       nextStartEarliest,
-      nextStartLatest: laterOf(addDays(start, longestCycle), nextStartEarliest),
+      nextStartLatest: laterOf(k === 0 ? nextPeriodWindow.latest : addDays(start, longestCycle), nextStartEarliest),
       predictedPeriod: k === 0 ? ongoingPeriod : { start, end: addDays(start, periodLength - 1) },
       measuredLutealLength: null,
-      ...fertilityFor(findSurgeStarts(logs, start, nextStart), nextStart, lutealLength),
+      ...fertilityFor(k === 0 ? currentSurgeStarts : findSurgeStarts(logs, start, nextStart), nextStart, lutealLength),
     });
   }
 
@@ -225,8 +265,8 @@ export function predictCycles(logs, settings, today) {
     nextPeriod: {
       start: nextPeriodStart,
       end: addDays(nextPeriodStart, periodLength - 1),
-      earliest: addDays(lastPeriod.start, shortestCycle),
-      latest: addDays(lastPeriod.start, longestCycle),
+      earliest: nextPeriodWindow.earliest,
+      latest: nextPeriodWindow.latest,
     },
     daysUntilNextPeriod: daysBetween(today, nextPeriodStart),
     upcomingFertility: futureCycles.find((cycle) => cycle.fertileEnd >= today) ?? null,

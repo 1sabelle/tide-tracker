@@ -199,6 +199,38 @@ describe('ovulation tests', () => {
     expect(findCycleContaining('2026-03-01', prediction).ovulationEarliest).toBe('2026-03-14');
   });
 
+  it('counts the next period from ovulation, shifting the cycle-length spread with it, until luteal length is measured', () => {
+    // Cycles of 30 and 26 days: the calendar estimate would be 2026-03-26, could start 2026-03-24 to 2026-03-28.
+    const logs = { ...bleeding('2026-01-01', '2026-01-31', '2026-02-26'), '2026-03-16': positive };
+    const prediction = predictCycles(logs, DEFAULT_SETTINGS, '2026-03-18');
+    // Ovulation 2026-03-17, plus the 14-day default luteal length.
+    expect(prediction.nextPeriod).toMatchObject({ start: '2026-03-31', earliest: '2026-03-29', latest: '2026-04-02' });
+    expect(prediction.daysUntilNextPeriod).toBe(13);
+    expect(prediction.phase).toEqual({ name: 'ovulatory', lastDay: '2026-03-19' });
+    expect(classifyDay('2026-03-31', prediction).isPredictedPeriod).toBe(true);
+    expect(classifyDay('2026-03-26', prediction).isPredictedPeriod).toBe(false);
+    // The cycle after it moves along.
+    expect(findCycleContaining('2026-04-28', prediction).start).toBe('2026-04-28');
+  });
+
+  it('counts the next period from ovulation within the measured luteal lengths once they are learned', () => {
+    // Luteal phases of 12 and 13 days, averaged to 13.
+    const logs = {
+      ...bleeding('2026-01-01', '2026-01-29', '2026-02-26'),
+      '2026-01-16': positive,
+      '2026-02-12': positive,
+      '2026-03-16': positive,
+    };
+    const prediction = predictCycles(logs, DEFAULT_SETTINGS, '2026-03-18');
+    // Ovulation 2026-03-17.
+    expect(prediction.nextPeriod).toMatchObject({ start: '2026-03-30', earliest: '2026-03-29', latest: '2026-03-30' });
+  });
+
+  it('keeps the calendar estimate for the next period when the tests show several surges', () => {
+    const logs = { ...bleeding('2026-01-01'), '2026-01-10': positive, '2026-01-11': negative, '2026-01-19': positive };
+    expect(predictCycles(logs, DEFAULT_SETTINGS, '2026-01-20').nextPeriod.start).toBe('2026-01-29');
+  });
+
   it('does not learn from implausible luteal phases', () => {
     // Surges two days before each period: a 1-day luteal phase, more likely a missed log than real.
     const logs = { ...bleeding('2026-01-01', '2026-01-29', '2026-02-26'), '2026-01-27': positive, '2026-02-24': positive };
