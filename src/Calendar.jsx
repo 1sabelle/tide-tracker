@@ -45,6 +45,7 @@ export default function Calendar({ logs, prediction, today, selectedDate, onSele
             !day.isPeriod && day.isFertile && 'is-fertile',
             day.isOvulation && 'is-ovulation',
             day.isImplantation && 'is-implantation',
+            day.isLikelyImplantation && 'is-likely-implantation',
             hasFlow && `flow-${dayLog.flow}`,
             date === today && 'is-today',
             date === selectedDate && 'is-selected',
@@ -70,6 +71,7 @@ export default function Calendar({ logs, prediction, today, selectedDate, onSele
         <span><i className="swatch is-fertile" /> Fertile window</span>
         <span><i className="swatch is-ovulation" /> Ovulation</span>
         <span><i className="swatch is-implantation" /> Possible implantation</span>
+        <span><i className="swatch is-likely-implantation" /> Likely implantation</span>
         <span><PositiveOvulationTestMark /> Positive ovulation test</span>
         <span><SexMark /> Unprotected sex</span>
       </div>
