@@ -270,3 +270,19 @@ html.arriving .app { animation: arrive 600ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   html.arriving .app { animation: none; }
 }
+
+.settings h3 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; margin: 22px 0 6px; }
+.sync p { margin: 4px 0 8px; }
+.sync button, .passphrase-form button {
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 6px 14px; cursor: pointer;
+}
+.sync button:disabled, .passphrase-form button:disabled, .data-actions button:disabled { opacity: 0.5; cursor: default; }
+.sync button.quiet, .passphrase-form button.quiet { border-color: var(--border); background: var(--raised); color: var(--text); }
+.sync button.link { border: none; background: none; color: var(--accent); padding: 4px 0; text-decoration: underline; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sync-status { color: var(--accent); }
+.sync-status.is-problem { color: var(--warning); }
+.passphrase-form { margin-top: 6px; max-width: 460px; }
+.passphrase-form input[type='password'] { flex: 1; max-width: 260px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--raised); }
+.settings .passphrase-form label.checkbox { justify-content: flex-start; font-size: 0.9rem; }
+.passphrase-form .warning { font-size: 0.85rem; }

@@ -1,6 +1,6 @@
 # Spec: syncing data between devices
 
-Status: proposed, not started (written 2026-11-19).
+Status: replaced (2026-12-07) by the shared spec for Tide and Scry in the sync repo, `docs/spec.md`. Kept for history.
 
 ## Goal
 

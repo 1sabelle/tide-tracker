@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isEmptyLog, logPastPeriod, predictCycles } from './cycle.js';
 import { todayIso } from './dates.js';
-import { loadData, saveData } from './storage.js';
+import { saveData } from './storage.js';
+import { recordChanges } from './sync/changes.js';
+import { useSync } from './useSync.js';
 import Summary from './Summary.jsx';
 import Calendar from './Calendar.jsx';
 import DayEditor from './DayEditor.jsx';
@@ -15,20 +17,32 @@ import { leaveForSister } from './handoff.js';
 
 const SISTER_URL = import.meta.env.DEV ? 'http://localhost:5174' : 'https://scry.belle.fyi';
 
-export default function App() {
-  const [data, setData] = useState(loadData);
+// initialData is read from storage before the first render (see main.jsx). startSyncSetup is true right after
+// signing in during sync setup.
+export default function App({ initialData, startSyncSetup = false }) {
+  const [data, setData] = useState(initialData);
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [saveFailed, setSaveFailed] = useState(false);
+  const sync = useSync(data, setData);
   const today = todayIso();
 
   useEffect(() => {
-    setSaveFailed(!saveData(data));
+    let current = true;
+    saveData(data).then((saved) => current && setSaveFailed(!saved));
+    return () => {
+      current = false;
+    };
   }, [data]);
+
+  // Every edit goes through here, so sync knows what changed and when. Data from sync uses setData directly.
+  const change = useCallback((makeNext) => {
+    setData((current) => recordChanges(current, makeNext(current), Date.now()));
+  }, []);
 
   const prediction = useMemo(() => predictCycles(data.logs, data.settings, today), [data, today]);
 
   function updateDayLog(date, dayLog) {
-    setData((current) => {
+    change((current) => {
       const logs = { ...current.logs };
       if (isEmptyLog(dayLog)) delete logs[date];
       else logs[date] = dayLog;
@@ -37,7 +51,11 @@ export default function App() {
   }
 
   function addPastPeriod(start, end, flow) {
-    setData((current) => ({ ...current, logs: logPastPeriod(current.logs, start, end, flow) }));
+    change((current) => ({ ...current, logs: logPastPeriod(current.logs, start, end, flow) }));
+  }
+
+  function replaceData(next) {
+    change(() => next);
   }
 
   return (
@@ -50,7 +68,7 @@ export default function App() {
         <a className="sister" href={`${SISTER_URL}/?from=tide`} onClick={leaveForSister}>
           <img className="wordmark" src="/scry-wordmark.svg" alt="Scry" width={45} height={28} />
         </a>
-        {saveFailed && <p className="warning">Could not save to browser storage. Export your data to keep it.</p>}
+        {saveFailed && <p className="warning">Could not save to browser storage. Turn on sync or export your data to keep it.</p>}
       </header>
       <Summary prediction={prediction} today={today} />
       <main className="layout">
@@ -83,7 +101,7 @@ export default function App() {
       />
       <Patterns logs={data.logs} prediction={prediction} today={today} />
       <History logs={data.logs} prediction={prediction} today={today} onAddPastPeriod={addPastPeriod} />
-      <Settings data={data} prediction={prediction} onReplace={setData} />
+      <Settings data={data} prediction={prediction} onReplace={replaceData} sync={sync} startSyncSetup={startSyncSetup} />
       <footer>
         Predictions are estimates (ovulation the day after a positive ovulation test, otherwise about{' '}
         {prediction?.lutealLength ?? data.settings.lutealLength} days before the next period). They are not reliable for
