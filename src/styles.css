@@ -273,6 +273,7 @@ html.arriving .app { animation: arrive 600ms ease-out both; }
 
 .settings h3 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; margin: 22px 0 6px; }
 .sync p { margin: 4px 0 8px; }
+.settings > .sync { margin-bottom: 22px; }
 .sync button, .passphrase-form button {
   border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 6px 14px; cursor: pointer;
 }

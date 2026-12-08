@@ -107,6 +107,7 @@ export default function Settings({ data, prediction, onReplace, sync, startSyncS
   return (
     <details className="settings" open={startSyncSetup || undefined}>
       <summary>Settings and data</summary>
+      <SyncSettings sync={sync} startSetup={startSyncSetup} />
       {Object.entries(SETTING_LABELS).map(([name, label]) => (
         <div key={name} className={`setting ${settingUse[name].isOverridden ? 'is-overridden' : ''}`}>
           <label>
@@ -122,7 +123,6 @@ export default function Settings({ data, prediction, onReplace, sync, startSyncS
           <p className="setting-use">{settingUse[name].text}</p>
         </div>
       ))}
-      <SyncSettings sync={sync} startSetup={startSyncSetup} />
       <h3>Backups</h3>
       <p className="hint">
         {sync.isOn
