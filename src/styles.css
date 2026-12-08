@@ -95,7 +95,6 @@ section, .settings, .collapsible { background: var(--surface); border: 1px solid
 .day.is-ovulation .number { font-weight: 700; color: var(--ovulation); }
 .day.is-ovulation { box-shadow: inset 0 0 0 2px var(--ovulation); }
 .day.is-implantation { outline: 1.5px dashed var(--implantation); outline-offset: -3px; }
-.day.is-likely-implantation { outline-style: solid; }
 .day.is-today .number { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
 .day.flow-spotting { border: 1.5px solid var(--spotting); }
 .day.is-selected { border-color: var(--accent); border-width: 2px; }
@@ -116,7 +115,6 @@ section, .settings, .collapsible { background: var(--surface); border: 1px solid
 .swatch.is-fertile { background: var(--fertile); }
 .swatch.is-ovulation { box-shadow: inset 0 0 0 2px var(--ovulation); }
 .swatch.is-implantation { outline: 1.5px dashed var(--implantation); outline-offset: -1.5px; }
-.swatch.is-likely-implantation { outline: 1.5px solid var(--implantation); outline-offset: -1.5px; }
 
 .editor fieldset { border: none; padding: 0; margin: 0 0 14px; }
 .editor legend { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }

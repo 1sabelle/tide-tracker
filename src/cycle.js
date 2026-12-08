@@ -48,9 +48,6 @@ const FERTILE_DAYS_AFTER_OVULATION = 1;
 // A fertilised egg implants 6-12 days after ovulation. Wilcox, Baird & Weinberg (1999), NEJM 340:1796-9.
 const IMPLANTATION_FIRST_DAY_AFTER_OVULATION = 6;
 const IMPLANTATION_LAST_DAY_AFTER_OVULATION = 12;
-// Most of them (84% in the same study) implant 8-10 days after ovulation.
-const LIKELY_IMPLANTATION_FIRST_DAY_AFTER_OVULATION = 8;
-const LIKELY_IMPLANTATION_LAST_DAY_AFTER_OVULATION = 10;
 // The ovulatory phase is counted as the possible ovulation days and one day either side.
 const OVULATORY_DAYS_AROUND_OVULATION = 1;
 
@@ -125,8 +122,6 @@ function fertilityFor(surgeStarts, nextPeriodStart, lutealLength) {
     fertileEnd: addDays(ovulationLatest, FERTILE_DAYS_AFTER_OVULATION),
     implantationStart: addDays(ovulationEarliest, IMPLANTATION_FIRST_DAY_AFTER_OVULATION),
     implantationEnd: addDays(ovulationLatest, IMPLANTATION_LAST_DAY_AFTER_OVULATION),
-    likelyImplantationStart: addDays(ovulationEarliest, LIKELY_IMPLANTATION_FIRST_DAY_AFTER_OVULATION),
-    likelyImplantationEnd: addDays(ovulationLatest, LIKELY_IMPLANTATION_LAST_DAY_AFTER_OVULATION),
   };
 }
 
@@ -295,7 +290,6 @@ export function classifyDay(date, prediction) {
     isFertile: prediction.cycles.some((c) => isWithin(c.fertileStart, c.fertileEnd)),
     isOvulation: prediction.cycles.some((c) => isWithin(c.ovulationEarliest, c.ovulationLatest)),
     isImplantation: prediction.cycles.some((c) => isWithin(c.implantationStart, c.implantationEnd)),
-    isLikelyImplantation: prediction.cycles.some((c) => isWithin(c.likelyImplantationStart, c.likelyImplantationEnd)),
   };
 }
 
