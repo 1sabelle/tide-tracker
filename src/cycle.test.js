@@ -77,6 +77,16 @@ describe('predictCycles', () => {
     expect(classifyDay('2026-01-27', prediction).isImplantation).toBe(true);
     expect(classifyDay('2026-01-28', prediction).isImplantation).toBe(false);
   });
+
+  it('marks likely implantation 8 to 10 days after ovulation', () => {
+    const logs = bleeding('2026-01-01');
+    const prediction = predictCycles(logs, DEFAULT_SETTINGS, '2026-01-05');
+    // Ovulation is 2026-01-15.
+    expect(classifyDay('2026-01-22', prediction).isLikelyImplantation).toBe(false);
+    expect(classifyDay('2026-01-23', prediction).isLikelyImplantation).toBe(true);
+    expect(classifyDay('2026-01-25', prediction).isLikelyImplantation).toBe(true);
+    expect(classifyDay('2026-01-26', prediction).isLikelyImplantation).toBe(false);
+  });
 });
 
 describe('ongoing period', () => {
@@ -163,6 +173,8 @@ describe('ovulation tests', () => {
       fertileEnd: '2026-01-22',
       implantationStart: '2026-01-26',
       implantationEnd: '2026-02-02',
+      likelyImplantationStart: '2026-01-28',
+      likelyImplantationEnd: '2026-01-31',
     });
     expect(classifyDay('2026-01-21', prediction).isOvulation).toBe(true);
     expect(classifyDay('2026-01-22', prediction).isOvulation).toBe(false);
