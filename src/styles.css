@@ -287,3 +287,15 @@ html.arriving .app { animation: arrive 600ms ease-out both; }
 .passphrase-form input[type='password'] { flex: 1; max-width: 260px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--raised); }
 .settings .passphrase-form label.checkbox { justify-content: flex-start; font-size: 0.9rem; }
 .passphrase-form .warning { font-size: 0.85rem; }
+
+/* Phones: tighter margins, two stats a row, and slightly smaller headings. */
+@media (max-width: 760px) {
+  .app { padding: 12px 10px 32px; gap: 12px; }
+  section, .settings, .collapsible { padding: 14px; }
+  h2, .settings summary, .collapsible > summary { font-size: 22px; }
+  .summary { grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+}
+/* Below 16px, iOS zooms the page in on every field tapped. */
+@media (pointer: coarse) {
+  input, textarea, select, .settings input[type='number'], .past-period-form input, .past-period-form select { font-size: 16px; }
+}
