@@ -199,18 +199,23 @@ describe('ovulation tests', () => {
     expect(findCycleContaining('2026-03-01', prediction).ovulationEarliest).toBe('2026-03-14');
   });
 
-  it('counts the next period from ovulation, shifting the cycle-length spread with it, until luteal length is measured', () => {
-    // Cycles of 30 and 26 days: the calendar estimate would be 2026-03-26, could start 2026-03-24 to 2026-03-28.
+  it('keeps counting the next period from cycle history after a positive test until luteal length is measured', () => {
+    // Cycles of 30 and 26 days. Ovulation 2026-03-17 plus the 14-day default luteal length would give 2026-03-31.
     const logs = { ...bleeding('2026-01-01', '2026-01-31', '2026-02-26'), '2026-03-16': positive };
     const prediction = predictCycles(logs, DEFAULT_SETTINGS, '2026-03-18');
-    // Ovulation 2026-03-17, plus the 14-day default luteal length.
-    expect(prediction.nextPeriod).toMatchObject({ start: '2026-03-31', earliest: '2026-03-29', latest: '2026-04-02' });
-    expect(prediction.daysUntilNextPeriod).toBe(13);
+    expect(prediction.nextPeriod).toMatchObject({ start: '2026-03-26', earliest: '2026-03-24', latest: '2026-03-28' });
+    expect(prediction.daysUntilNextPeriod).toBe(8);
+    // The test still places ovulation.
     expect(prediction.phase).toEqual({ name: 'ovulatory', lastDay: '2026-03-19' });
-    expect(classifyDay('2026-03-31', prediction).isPredictedPeriod).toBe(true);
-    expect(classifyDay('2026-03-26', prediction).isPredictedPeriod).toBe(false);
-    // The cycle after it moves along.
-    expect(findCycleContaining('2026-04-28', prediction).start).toBe('2026-04-28');
+    expect(classifyDay('2026-03-26', prediction).isPredictedPeriod).toBe(true);
+    expect(classifyDay('2026-03-31', prediction).isPredictedPeriod).toBe(false);
+  });
+
+  it('counts the next period from ovulation with the default luteal length when there is no cycle history', () => {
+    const logs = { ...bleeding('2026-01-01'), '2026-01-19': positive };
+    const prediction = predictCycles(logs, DEFAULT_SETTINGS, '2026-01-21');
+    // Ovulation 2026-01-20, plus the 14-day default luteal length, instead of the 28-day default cycle's 2026-01-29.
+    expect(prediction.nextPeriod).toMatchObject({ start: '2026-02-03', earliest: '2026-02-03', latest: '2026-02-03' });
   });
 
   it('counts the next period from ovulation within the measured luteal lengths once they are learned', () => {
