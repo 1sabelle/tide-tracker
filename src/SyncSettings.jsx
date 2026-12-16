@@ -152,7 +152,7 @@ function SyncOn({ sync, now }) {
   );
 }
 
-function PassphraseForm({ isNew = false, intro, submitLabel, onSubmit, onCancel }) {
+export function PassphraseForm({ isNew = false, intro, submitLabel, onSubmit, onCancel }) {
   const [passphrase, setPassphrase] = useState('');
   const [repeated, setRepeated] = useState('');
   const [understood, setUnderstood] = useState(false);
@@ -246,7 +246,7 @@ function describeProblem(error) {
   return status.message ?? 'Something went wrong.';
 }
 
-function useNow(intervalMs) {
+export function useNow(intervalMs) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), intervalMs);

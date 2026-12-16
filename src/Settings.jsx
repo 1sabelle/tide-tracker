@@ -4,6 +4,7 @@ import { parseData } from './storage.js';
 import { WrongPassphraseError, decryptDocument, deriveKey, encryptDocument, fromBase64, isEnvelope, toBase64 } from './sync/crypto.js';
 import { APP } from './sync/engine.js';
 import SyncSettings from './SyncSettings.jsx';
+import ScryLinkSettings from './ScryLinkSettings.jsx';
 
 const SETTING_LABELS = {
   cycleLength: 'Default cycle length',
@@ -42,7 +43,7 @@ function describeLutealLengthUse(prediction) {
   return { isOverridden: false, text: 'In use until two cycles each have a positive ovulation test followed by a logged period.' };
 }
 
-export default function Settings({ data, prediction, onReplace, sync, startSyncSetup }) {
+export default function Settings({ data, prediction, onReplace, sync, scryLink, startSyncSetup }) {
   const [importMessages, setImportMessages] = useState([]);
   const [lockedImport, setLockedImport] = useState(null); // an encrypted file waiting for its passphrase
   const settingUse = describeSettingUse(prediction);
@@ -108,6 +109,7 @@ export default function Settings({ data, prediction, onReplace, sync, startSyncS
     <details className="settings" open={startSyncSetup || undefined}>
       <summary>Settings and data</summary>
       <SyncSettings sync={sync} startSetup={startSyncSetup} />
+      <ScryLinkSettings scryLink={scryLink} sync={sync} />
       {Object.entries(SETTING_LABELS).map(([name, label]) => (
         <div key={name} className={`setting ${settingUse[name].isOverridden ? 'is-overridden' : ''}`}>
           <label>

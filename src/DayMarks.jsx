@@ -22,6 +22,11 @@ export function PositiveOvulationTestMark() {
   return <span className="ovulation-test-mark" aria-label="positive ovulation test">+</span>;
 }
 
-export function SexMark() {
-  return <span className="sex-mark" aria-label="unprotected sex">♥</span>;
+// count is how many times it was logged in Scry; shown when more than once.
+export function SexMark({ count = 1 }) {
+  return (
+    <span className="sex-mark" aria-label={count > 1 ? `unprotected sex, ${count} times` : 'unprotected sex'}>
+      ♥{count > 1 && <sub>{count}</sub>}
+    </span>
+  );
 }

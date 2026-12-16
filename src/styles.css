@@ -299,3 +299,8 @@ html.arriving .app { animation: arrive 600ms ease-out both; }
 @media (pointer: coarse) {
   input, textarea, select, .settings input[type='number'], .past-period-form input, .past-period-form select { font-size: 16px; }
 }
+.sex-mark sub { font-size: 0.75em; vertical-align: baseline; margin-left: 1px; }
+.scry-sex { margin: 10px 0 0; color: var(--muted); font-size: 0.85rem; }
+.scry-link { margin-top: 16px; }
+.scry-activity { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 0.85rem; color: var(--muted); }
+.scry-activity select { border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; background: var(--raised); color: var(--text); max-width: 260px; }

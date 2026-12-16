@@ -4,6 +4,8 @@ import { todayIso } from './dates.js';
 import { saveData } from './storage.js';
 import { recordChanges } from './sync/changes.js';
 import { useSync } from './useSync.js';
+import { useScryLink } from './useScryLink.js';
+import { withScrySex } from './scryLink.js';
 import Summary from './Summary.jsx';
 import Calendar from './Calendar.jsx';
 import DayEditor from './DayEditor.jsx';
@@ -40,6 +42,9 @@ export default function App({ initialData, startSyncSetup = false }) {
   }, []);
 
   const prediction = useMemo(() => predictCycles(data.logs, data.settings, today), [data, today]);
+  const scryLink = useScryLink();
+  // The logs as shown, with the Scry activity counted as unprotected sex. Edits and exports use data.logs.
+  const shownLogs = useMemo(() => withScrySex(data.logs, scryLink.copy?.times), [data.logs, scryLink.copy]);
 
   function updateDayLog(date, dayLog) {
     change((current) => {
@@ -73,7 +78,7 @@ export default function App({ initialData, startSyncSetup = false }) {
       <Summary prediction={prediction} today={today} />
       <main className="layout">
         <Calendar
-          logs={data.logs}
+          logs={shownLogs}
           prediction={prediction}
           today={today}
           selectedDate={selectedDate}
@@ -83,6 +88,7 @@ export default function App({ initialData, startSyncSetup = false }) {
           key={selectedDate}
           date={selectedDate}
           dayLog={data.logs[selectedDate]}
+          scrySexTimes={scryLink.copy?.times[selectedDate]}
           onChange={(dayLog) => updateDayLog(selectedDate, dayLog)}
         />
         <DayNotes
@@ -93,7 +99,7 @@ export default function App({ initialData, startSyncSetup = false }) {
         />
       </main>
       <PregnancyChance
-        logs={data.logs}
+        logs={shownLogs}
         prediction={prediction}
         today={today}
         selectedDate={selectedDate}
@@ -101,7 +107,7 @@ export default function App({ initialData, startSyncSetup = false }) {
       />
       <Patterns logs={data.logs} prediction={prediction} today={today} />
       <History logs={data.logs} prediction={prediction} today={today} onAddPastPeriod={addPastPeriod} />
-      <Settings data={data} prediction={prediction} onReplace={replaceData} sync={sync} startSyncSetup={startSyncSetup} />
+      <Settings data={data} prediction={prediction} onReplace={replaceData} sync={sync} scryLink={scryLink} startSyncSetup={startSyncSetup} />
       <footer>
         Predictions are estimates (ovulation the day after a positive ovulation test, otherwise about{' '}
         {prediction?.lutealLength ?? data.settings.lutealLength} days before the next period). They are not reliable for

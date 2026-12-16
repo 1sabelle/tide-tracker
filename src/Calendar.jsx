@@ -57,7 +57,7 @@ export default function Calendar({ logs, prediction, today, selectedDate, onSele
                 {(dayLog?.symptoms?.length > 0 || dayLog?.notes) && <NoteMark />}
                 {dayLog?.painkillers?.length > 0 && <PainkillerMark />}
                 {dayLog?.ovulationTest === 'positive' && <PositiveOvulationTestMark />}
-                {dayLog?.unprotectedSex && <SexMark />}
+                {dayLog?.unprotectedSex && <SexMark count={dayLog.scrySexTimes?.length} />}
               </span>
             </button>
           );

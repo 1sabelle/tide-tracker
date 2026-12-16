@@ -120,12 +120,13 @@ export default function PregnancyChance({ logs, prediction, today, selectedDate,
 
 function DayReadout({ date, cycle, chance, logs }) {
   const hadSex = Boolean(logs[date]?.unprotectedSex);
+  const times = logs[date]?.scrySexTimes?.length ?? 0;
   const isInCycle = date >= cycle.start && date < cycle.nextStartLatest;
   if (!isInCycle) return <p className="readout">&nbsp;</p>;
   return (
     <p className="readout">
       {formatShort(date)} · cycle day {daysBetween(cycle.start, date) + 1} · <strong>{percent(chance)}</strong> chance from
-      sex on this day{hadSex && ' · ♥ logged'}
+      sex on this day{hadSex && ` · ♥ ${times > 1 ? `${times}× ` : ''}logged`}
     </p>
   );
 }

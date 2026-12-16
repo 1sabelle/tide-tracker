@@ -11,7 +11,8 @@ const FLOW_GUIDE = {
   heavy: 'A regular pad or tampon fills in about 2 hours or less, you need super size or double up, or you leak.',
 };
 
-export default function DayEditor({ date, dayLog = EMPTY_DAY_LOG, onChange }) {
+// scrySexTimes are the times the Scry activity counted as unprotected sex was logged on this day, if any.
+export default function DayEditor({ date, dayLog = EMPTY_DAY_LOG, scrySexTimes = [], onChange }) {
   const log = { ...EMPTY_DAY_LOG, ...dayLog };
   const [isFlowGuideShown, setIsFlowGuideShown] = useState(false);
   const update = (changes) => onChange({ ...log, ...changes });
@@ -143,14 +144,22 @@ export default function DayEditor({ date, dayLog = EMPTY_DAY_LOG, onChange }) {
               {libido} libido
             </button>
           ))}
-          <button
-            className={`chip ${log.unprotectedSex ? 'on' : ''}`}
-            aria-pressed={log.unprotectedSex}
-            onClick={() => update({ unprotectedSex: !log.unprotectedSex })}
-          >
-            <SexMark /> unprotected sex
-          </button>
+          {scrySexTimes.length === 0 && (
+            <button
+              className={`chip ${log.unprotectedSex ? 'on' : ''}`}
+              aria-pressed={log.unprotectedSex}
+              onClick={() => update({ unprotectedSex: !log.unprotectedSex })}
+            >
+              <SexMark /> unprotected sex
+            </button>
+          )}
         </div>
+        {scrySexTimes.length > 0 && (
+          <p className="scry-sex">
+            <SexMark count={scrySexTimes.length} />{' '}
+            {`Unprotected sex ${scrySexTimes.length === 1 ? 'once' : `${scrySexTimes.length} times`}, logged in Scry: ${scrySexTimes.join(', ')}`}
+          </p>
+        )}
       </fieldset>
     </section>
   );
